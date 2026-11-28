@@ -96,6 +96,15 @@ export default function RootLayout() {
               }}
             />
 
+            {/* Confirmation de réservation (paiement en ligne suspendu) */}
+            <Stack.Screen
+              name="reservation"
+              options={{
+                title: 'Réservation',
+                headerBackTitle: 'Retour',
+              }}
+            />
+
             {/* Login */}
             <Stack.Screen
               name="login"

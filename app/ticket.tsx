@@ -130,7 +130,20 @@ export default function TicketScreen() {
                 if (!response.ok) {
                     throw new Error(data?.message || "Erreur lors de l'achat du ticket")
                 }
-                
+
+                // Paiement en ligne suspendu : l'API renvoie une redirectUrl vers la page de
+                // confirmation de réservation (/reservation?payment-uid=...)
+                if (!data.paymentUrl && data.redirectUrl) {
+                    const match = /[?&]payment-uid=([^&]+)/.exec(data.redirectUrl)
+                    if (!match) throw new Error("Référence de réservation manquante")
+
+                    router.replace({
+                        pathname: '/reservation',
+                        params: { paymentUid: decodeURIComponent(match[1]) },
+                    })
+                    return
+                }
+
                 router.push({
                     pathname: '/payment',
                     params: {
