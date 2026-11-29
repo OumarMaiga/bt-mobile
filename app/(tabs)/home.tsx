@@ -17,34 +17,33 @@ import { router } from 'expo-router'
 import { useCallback, useRef, useState } from 'react'
 import {
     FlatList,
+    Pressable,
     RefreshControl,
     Text,
     TouchableOpacity,
-    TouchableWithoutFeedback,
     View
 } from 'react-native'
-import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import DateTimePickerModal from "react-native-modal-datetime-picker"
 import { SafeAreaView } from 'react-native-safe-area-context'
 import Ionicons from 'react-native-vector-icons/Ionicons'
 
+const DEFAULT_DEPARTURE = 'Bamako'
+
+const getTomorrow = () => {
+    const date = new Date()
+    date.setDate(date.getDate() + 1)
+    return date
+}
 
 export default function HomeScreen() {
 
-    const [departure, setDeparture] = useState<string|null>(null)
+    const [departure, setDeparture] = useState<string|null>(DEFAULT_DEPARTURE)
     const [arrival, setArrival] = useState<string|null>(null)
-    const [departureDate, setDepartureDate] = useState<string|null>(null)
+    const [departureDate, setDepartureDate] = useState<string|null>(() => formatToISODate(getTomorrow()))
     // const [arrivalDate, setArrivalDate] = useState<string>("22-12-2025")
     const [isDatePickerVisible, setDatePickerVisibility] = useState(false)
     const bottomSheetRef = useRef<BottomSheet | null>(null)
     const [refreshing, setRefreshing] = useState<boolean>(false)
-    
-    const onRefresh = useCallback(async () => {
-        setRefreshing(true)
-        await refetchCities()
-        await refetchTickets()
-        setRefreshing(false)
-    }, [])
 
     const { 
         data: ticketsData, 
@@ -69,8 +68,15 @@ export default function HomeScreen() {
 
     const partners = partnersIsSuccess ? partnersData : []
 
+    const onRefresh = useCallback(async () => {
+        setRefreshing(true)
+        await refetchCities()
+        await refetchTickets()
+        setRefreshing(false)
+    }, [refetchCities, refetchTickets])
+
     const openSearchSheet = () => {
-        bottomSheetRef.current?.expand()
+        bottomSheetRef.current?.snapToIndex(0)
     }
     
     // Ouvrir le DatePicker
@@ -121,7 +127,6 @@ export default function HomeScreen() {
     
     return (
         <SafeAreaView style={{ flex: 1 }} edges={['top']}>
-            <GestureHandlerRootView style={{flex: 1}}>
                 <View style={{flex:1}}>
                     <FlatList
                         showsVerticalScrollIndicator={false}
@@ -131,9 +136,8 @@ export default function HomeScreen() {
                                 <AutoSlider />
                             </View>
 
-                            <TouchableWithoutFeedback
-                                onPress={openSearchSheet}>
-                                <View style={styles.search_section}>
+                            <Pressable onPress={openSearchSheet}>
+                                <View style={styles.search_section} pointerEvents="none">
                                     <Ionicons style={{padding:10,paddingLeft:20}} name="search-outline" size={20} color="#000" />
                                     <View
                                         style={styles.search_input}
@@ -141,7 +145,7 @@ export default function HomeScreen() {
                                         <Text style={{ color: "#D9D9D9", fontSize: 18 }}>Où allez-vous ?</Text>
                                     </View>
                                 </View>
-                            </TouchableWithoutFeedback>
+                            </Pressable>
 
                             <PartnersList partners={partners} handelItemPress={partnerPress} />
                         </>
@@ -203,6 +207,8 @@ export default function HomeScreen() {
                                         <DateTimePickerModal
                                         isVisible={isDatePickerVisible}
                                         mode="date"
+                                        date={departureDate ? new Date(`${departureDate}T12:00:00`) : getTomorrow()}
+                                        minimumDate={new Date()}
                                         onConfirm={dateSelected}
                                         onCancel={hideDatePicker}
                                         />
@@ -217,7 +223,6 @@ export default function HomeScreen() {
                         </BottomSheetView>
                     </BottomSheet>
                 </View>
-            </GestureHandlerRootView>
         </SafeAreaView>
     )
 

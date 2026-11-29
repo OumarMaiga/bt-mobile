@@ -5,6 +5,7 @@ import { router, Stack, useSegments } from 'expo-router'
 import { StatusBar } from 'expo-status-bar'
 import { useEffect } from 'react'
 import { ActivityIndicator, View } from 'react-native'
+import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
 import Toast from 'react-native-toast-message'
 
@@ -40,6 +41,7 @@ export default function RootLayout() {
   }
 
   return (
+    <GestureHandlerRootView style={{ flex: 1 }}>
     <SafeAreaProvider style={{ flex: 1, backgroundColor: '#fff' }}>
         <StatusBar style="dark" />
 
@@ -114,5 +116,6 @@ export default function RootLayout() {
           <Toast />
         </QueryClientProvider>
     </SafeAreaProvider>
+    </GestureHandlerRootView>
   )
 }
