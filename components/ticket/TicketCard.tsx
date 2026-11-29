@@ -1,7 +1,7 @@
 import { priceFormat } from "@/helpers";
 import { formatToStringDate } from '@/helpers/date';
 import { Ticket } from "@/types/ticket";
-import { Text, TouchableOpacity, View } from "react-native";
+import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
 export default function TicketCard({ticket, handelItemPress}: {ticket: Ticket, handelItemPress: (ticket: Ticket) => void}) {
     return (
@@ -29,7 +29,6 @@ export default function TicketCard({ticket, handelItemPress}: {ticket: Ticket, h
     )
 }
 
-import { StyleSheet } from "react-native";
 
 const styles = StyleSheet.create({
   

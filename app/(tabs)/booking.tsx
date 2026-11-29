@@ -15,7 +15,7 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 
 export default function BookingScreen() {
 
-    const { user, token } = useAuthStore()
+    const { token } = useAuthStore()
     const [refreshing, setRefreshing] = useState<boolean>(false)
 
     const {data: boughtTickets, isLoading, isError, error, refetch: refetchBoughtTickets} = useBoughtTickets(token!)
@@ -24,7 +24,7 @@ export default function BookingScreen() {
         setRefreshing(true)
         await refetchBoughtTickets()
         setRefreshing(false)
-    }, [])
+    }, [refetchBoughtTickets])
 
     if(isLoading) return <Loading visible={isLoading} />
 

@@ -25,7 +25,7 @@ import {
 } from 'react-native'
 import DateTimePickerModal from "react-native-modal-datetime-picker"
 import { SafeAreaView } from 'react-native-safe-area-context'
-import Ionicons from 'react-native-vector-icons/Ionicons'
+import { Ionicons } from '@expo/vector-icons'
 
 const DEFAULT_DEPARTURE = 'Bamako'
 
@@ -136,8 +136,11 @@ export default function HomeScreen() {
                                 <AutoSlider />
                             </View>
 
-                            <Pressable onPress={openSearchSheet}>
-                                <View style={styles.search_section} pointerEvents="none">
+                            <Pressable
+                                onPress={openSearchSheet}
+                                hitSlop={8}
+                                style={[styles.search_section, { zIndex: 10, elevation: 10 }]}>
+                                <View style={{ flexDirection: 'row', alignItems: 'center', flex: 1 }}>
                                     <Ionicons style={{padding:10,paddingLeft:20}} name="search-outline" size={20} color="#000" />
                                     <View
                                         style={styles.search_input}
@@ -169,7 +172,7 @@ export default function HomeScreen() {
                     <BottomSheet
                         ref={bottomSheetRef}
                         index={-1}
-                        snapPoints={['60%']}
+                        enableDynamicSizing={true}
                         enablePanDownToClose={true}
                     >
                         <BottomSheetView>

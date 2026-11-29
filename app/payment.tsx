@@ -23,7 +23,7 @@ export default function PaymentScreen() {
         navigation.setOptions({
             title: "Paiement",
         })
-    }, [])
+    }, [navigation])
     
     // éviter double exécution
     const alreadyHandled = useRef(false);

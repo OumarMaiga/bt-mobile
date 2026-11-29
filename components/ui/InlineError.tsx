@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useState } from 'react'
 import { Animated, StyleSheet, Text } from 'react-native'
 
 type Props = {
@@ -6,7 +6,7 @@ type Props = {
 }
 
 export default function InlineError({ message }: Props) {
-  const opacity = useRef(new Animated.Value(0)).current
+  const [opacity] = useState(() => new Animated.Value(0))
 
   useEffect(() => {
     if (message) {
@@ -26,7 +26,7 @@ export default function InlineError({ message }: Props) {
 
       return () => clearTimeout(timer)
     }
-  }, [message])
+  }, [message, opacity])
 
   if (!message) return null
 

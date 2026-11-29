@@ -1,13 +1,14 @@
 import { useAuthStore } from '@/store/auth.store'
 import { queryClient } from '@/utils/queryClient'
 import { QueryClientProvider } from '@tanstack/react-query'
-import { router, Stack, useSegments } from 'expo-router'
-import { StatusBar } from 'expo-status-bar'
+import { DefaultTheme, router, Stack, ThemeProvider, useSegments } from 'expo-router'
 import { useEffect } from 'react'
-import { ActivityIndicator, View } from 'react-native'
+import { ActivityIndicator, StatusBar, View } from 'react-native'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
 import Toast from 'react-native-toast-message'
+
+const publicRoutes = ['login','verify']
 
 export default function RootLayout() {
 
@@ -15,11 +16,9 @@ export default function RootLayout() {
   
   const segments = useSegments()
 
-  const publicRoutes = ['login','verify']
-
   useEffect(() => {
     restoreSession()
-  }, [])
+  }, [restoreSession])
 
   useEffect(() => {
     if (!hasRestored) return
@@ -41,12 +40,25 @@ export default function RootLayout() {
   }
 
   return (
-    <GestureHandlerRootView style={{ flex: 1 }}>
+    <GestureHandlerRootView style={{ flex: 1, backgroundColor: '#fff' }}>
+    <ThemeProvider value={DefaultTheme}>
     <SafeAreaProvider style={{ flex: 1, backgroundColor: '#fff' }}>
-        <StatusBar style="dark" />
+        {/* Barre d'état transparente (edge-to-edge) avec icônes sombres.
+            Sans translucent/backgroundColor explicites, React Native applique
+            sur Android une barre noire opaque par défaut. */}
+        <StatusBar
+          barStyle="dark-content"
+          translucent
+          backgroundColor="transparent"
+        />
 
         <QueryClientProvider client={queryClient}>
-          <Stack>
+          <Stack
+            screenOptions={{
+              headerStyle: { backgroundColor: '#fff' },
+              headerTintColor: '#000',
+              contentStyle: { backgroundColor: '#fff' },
+            }}>
             {/* Bottom tabs */}
             <Stack.Screen
               name="(tabs)"
@@ -116,6 +128,7 @@ export default function RootLayout() {
           <Toast />
         </QueryClientProvider>
     </SafeAreaProvider>
+    </ThemeProvider>
     </GestureHandlerRootView>
   )
 }

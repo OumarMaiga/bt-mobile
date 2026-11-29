@@ -39,7 +39,7 @@ export default function LoginScreen() {
         refetch: refetchCountries
     } = useCountries()
 
-    const { mutate, isPending, isSuccess, data, isError, error } = useMutation({
+    const { mutate, isPending, isError, error } = useMutation({
         mutationFn: async () => {
             if (!phonenumber || countrySelected === 0) {
                 throw new Error('Veuillez renseigner le pays et le numéro')
@@ -71,7 +71,7 @@ export default function LoginScreen() {
         setRefreshing(true)
         await refetchCountries()
         setRefreshing(false)
-    }, [])
+    }, [refetchCountries])
 
     if(countriesLoading || !countries) return <Loading visible />
 

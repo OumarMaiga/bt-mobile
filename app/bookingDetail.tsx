@@ -1,4 +1,5 @@
 import bookingStyle from '@/assets/styles/booking.style'
+import InlineError from '@/components/ui/InlineError'
 import Loading from '@/components/ui/Loading'
 import { formatPhoneNumber, priceFormat } from '@/helpers'
 import { formatToStringDate } from '@/helpers/date'
@@ -29,7 +30,9 @@ export default function BookingDetailScreen() {
         setRefreshing(true)
         await refetchBoughtTicket()
         setRefreshing(false)
-    }, [])
+    }, [refetchBoughtTicket])
+
+    if(isError) return <InlineError message={error?.message || "Impossible de charger la réservation"} />
 
     if(isLoading || !boughtTicket) return <Loading visible />
 

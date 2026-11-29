@@ -10,7 +10,7 @@ import { useAuthStore } from '@/store/auth.store'
 import { Picker } from '@react-native-picker/picker'
 import { useMutation } from '@tanstack/react-query'
 import { router, useLocalSearchParams } from 'expo-router'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useState } from 'react'
 import {
     ActivityIndicator,
     Keyboard,
@@ -49,38 +49,37 @@ export default function TicketScreen() {
         departureDate: string
     }>()
 
-     useEffect(() => {
-        if (!status) return
-    
-        if (status === "cancel") {
-            setErrorMessage("Le paiement a été annulé")
-        } else if (status === "failed") {
-            setErrorMessage("Le paiement a échoué")
-        }
+    // Message lié au retour de paiement (paramètre d'URL)
+    const paymentStatusMessage =
+        status === "cancel" ? "Le paiement a été annulé"
+        : status === "failed" ? "Le paiement a échoué"
+        : null
 
-    }, [status])
+    const displayedError = errorMessage ?? paymentStatusMessage
 
-    useEffect(() => {
+    // Ajuste la liste des passagers au nombre de billets choisi
+    const changeTicketCount = (count: number) => {
+        setTicketCount(count)
         setPassengers(prev => {
             const newPassengers = [...prev]
 
-            if (ticketCount > prev.length) {
+            if (count > prev.length) {
                 // Ajouter des passagers
-                for (let i = prev.length; i < ticketCount; i++) {
+                for (let i = prev.length; i < count; i++) {
                     newPassengers.push({
                         firstname: '',
                         lastname: '',
                         phonenumber: '',
                     })
                 }
-            } else if (ticketCount < prev.length) {
+            } else if (count < prev.length) {
                 // Supprimer les passagers en trop
-                newPassengers.length = ticketCount
+                newPassengers.length = count
             }
 
             return newPassengers
         })
-    }, [ticketCount])
+    }
 
     const updatePassenger = (
         index: number,
@@ -109,7 +108,7 @@ export default function TicketScreen() {
         setRefreshing(true)
         await refetchTicket()
         setRefreshing(false)
-    }, [])
+    }, [refetchTicket])
 
     const {mutate, isPending} = useMutation({
         mutationFn: async () => {
@@ -212,7 +211,7 @@ export default function TicketScreen() {
                         <View style={globalStyles.input}>
                         <Picker
                             selectedValue={ticketCount}
-                            onValueChange={(value) => setTicketCount(Number(value))}
+                            onValueChange={(value) => changeTicketCount(Number(value))}
                             style={{ color: '#000' }}
                         >
                             {[1, 2, 3, 4, 5].map(n => (
@@ -271,7 +270,7 @@ export default function TicketScreen() {
         )}
             <Loading visible={ticketIsLoading} />
             {ticketIsError && <InlineError message={ticketError?.message || "Impossible de charger l'axe"} />}
-            {errorMessage && <InlineError message={errorMessage} />}
+            {displayedError && <InlineError message={displayedError} />}
         </SafeAreaView>
     )
 

@@ -30,7 +30,6 @@ export default function EditProfileScreen() {
   const [lastname, setLastname] = useState(user?.lastname ?? '')
 
   const {
-    data: countries,
     isLoading: countriesLoading,
     isError: isCountriesError,
     error: countriesError,

@@ -4,9 +4,10 @@
     "slug": "billet-teliman",
     "version": "1.0.0",
     "orientation": "portrait",
+    "backgroundColor": "#ffffff",
     "icon": "./assets/images/icon.png",
     "scheme": "billet-teliman",
-    "userInterfaceStyle": "automatic",
+    "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": true
     },

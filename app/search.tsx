@@ -35,7 +35,7 @@ export default function SearchScreen() {
         setRefreshing(true)
         await refetchSearchedTickets()
         setRefreshing(false)
-    }, [])
+    }, [refetchSearchedTickets])
 
     const ticketPress = (ticket:Ticket) => {
         router.push({

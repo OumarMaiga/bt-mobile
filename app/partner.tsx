@@ -29,7 +29,7 @@ export default function PartnerScreen() {
             title: partnerData.companyName,
         })
         }
-    }, [partnerData])
+    }, [navigation, partnerData])
     
     const {
         data: ticketsData, 
@@ -43,7 +43,7 @@ export default function PartnerScreen() {
         setRefreshing(true)
         await refetchPartnerJourneys()
         setRefreshing(false)
-    }, [])
+    }, [refetchPartnerJourneys])
 
     const ticketPress = (ticket:Ticket) => {
         router.push({
