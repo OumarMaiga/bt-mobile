@@ -43,14 +43,10 @@ export default function RootLayout() {
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: '#fff' }}>
     <ThemeProvider value={DefaultTheme}>
     <SafeAreaProvider style={{ flex: 1, backgroundColor: '#fff' }}>
-        {/* Barre d'état transparente (edge-to-edge) avec icônes sombres.
-            Sans translucent/backgroundColor explicites, React Native applique
-            sur Android une barre noire opaque par défaut. */}
-        <StatusBar
-          barStyle="dark-content"
-          translucent
-          backgroundColor="transparent"
-        />
+        {/* Icônes sombres sur la barre d'état. Depuis React Native 0.88, l'app est
+            toujours edge-to-edge : la barre est transparente et le fond blanc
+            de l'app apparaît dessous. */}
+        <StatusBar barStyle="dark-content" />
 
         <QueryClientProvider client={queryClient}>
           <Stack

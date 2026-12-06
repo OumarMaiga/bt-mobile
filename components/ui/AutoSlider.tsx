@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Dimensions, Image, ScrollView, View } from 'react-native';
+import { Dimensions, Image, ScrollView, View, type ScrollViewInstance } from 'react-native';
 
 const { width } = Dimensions.get('window');
 
@@ -9,7 +9,7 @@ const images = [
 ];
 
 const AutoSlider = () => {
-  const scrollRef = useRef<ScrollView | null>(null);
+  const scrollRef = useRef<ScrollViewInstance | null>(null);
   const [currentIndex, setCurrentIndex] = useState(0);
 
   useEffect(() => {
