@@ -92,7 +92,7 @@ export default function RootLayout() {
             <Stack.Screen
               name="ticket"
               options={{
-                title: 'Détail du ticket',
+                title: 'Détail du billet',
                 headerBackTitle: 'Retour',
               }}
             />
