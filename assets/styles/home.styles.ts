@@ -11,8 +11,15 @@ export default StyleSheet.create({
         marginRight: 20,
         marginLeft: 20,
         marginBottom: 10,
-        borderWidth: 1,
+        borderWidth: 1.5,
         borderColor: '#22812B',
+        borderRadius: 12,
+        paddingRight: 6,
+        // Ombre : la barre « flotte » au-dessus du slider et ressemble à un champ
+        shadowColor: '#000',
+        shadowOpacity: 0.15,
+        shadowRadius: 8,
+        shadowOffset: { width: 0, height: 3 },
     },
     search_input: {
         flex: 1,

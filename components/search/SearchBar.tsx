@@ -15,12 +15,24 @@ export default function SearchBar({ onPress, label = 'Où allez-vous ?', style }
             onPress={onPress}
             hitSlop={8}
             accessibilityRole="search"
-            style={[styles.search_section, { zIndex: 10, elevation: 10 }, style]}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', flex: 1 }}>
-                <Ionicons style={{ padding: 10, paddingLeft: 20 }} name="search-outline" size={20} color="#000" />
-                <View style={styles.search_input}>
-                    <Text style={{ color: '#D9D9D9', fontSize: 18 }}>{label}</Text>
-                </View>
+            accessibilityLabel={label}
+            style={({ pressed }) => [
+                styles.search_section,
+                { zIndex: 10, elevation: 6 },
+                pressed && { opacity: 0.85 },
+                style,
+            ]}>
+            <Ionicons style={{ padding: 10, paddingLeft: 16 }} name="search" size={22} color="#22812B" />
+            <View style={styles.search_input}>
+                <Text style={{ color: '#4B5563', fontSize: 17 }} numberOfLines={1}>{label}</Text>
+            </View>
+            {/* Bouton : montre clairement que la barre se touche */}
+            <View style={{
+                width: 38, height: 38, borderRadius: 19,
+                backgroundColor: '#22812B',
+                alignItems: 'center', justifyContent: 'center',
+            }}>
+                <Ionicons name="arrow-forward" size={20} color="#fff" />
             </View>
         </Pressable>
     )

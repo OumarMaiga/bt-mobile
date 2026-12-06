@@ -6,7 +6,8 @@ import { useCities } from '@/hook/useCities'
 import BottomSheet, { BottomSheetView } from '@gorhom/bottom-sheet'
 import { router } from 'expo-router'
 import { Ref, useState } from 'react'
-import { Keyboard, Text, TouchableOpacity } from 'react-native'
+import { Ionicons } from '@expo/vector-icons'
+import { Keyboard, StyleSheet, Text, TouchableOpacity } from 'react-native'
 import DateTimePickerModal from 'react-native-modal-datetime-picker'
 import Toast from 'react-native-toast-message'
 
@@ -17,6 +18,29 @@ const getTomorrow = () => {
     date.setDate(date.getDate() + 1)
     return date
 }
+
+/** « 2026-12-07 » → « lun. 7 déc. 2026 » */
+const formatDisplayDate = (isoDate: string) =>
+    new Date(`${isoDate}T12:00:00`).toLocaleDateString('fr-FR', {
+        weekday: 'short',
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+    })
+
+const sheetStyles = StyleSheet.create({
+    dateField: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        height: 50,
+        paddingHorizontal: 12,
+        borderWidth: 1.5,
+        borderColor: '#9CA3AF',
+        borderRadius: 10,
+        backgroundColor: '#F7FAF7',
+        marginBottom: 10,
+    },
+})
 
 type Props = {
     /** Ouvrir la feuille avec ref.current?.snapToIndex(0) */
@@ -96,7 +120,8 @@ export default function SearchSheet({ ref, partner }: Props) {
                     cities={citiesData}
                     value={departure}
                     onChange={setDeparture}
-                    placeholder="Ville de départ"
+                    placeholder="Tapez la ville de départ"
+                    icon="radio-button-on-outline"
                 />
 
                 <Text style={stylesGlobal.label}>Destination</Text>
@@ -104,14 +129,19 @@ export default function SearchSheet({ ref, partner }: Props) {
                     cities={citiesData}
                     value={arrival}
                     onChange={setArrival}
-                    placeholder="Ville d'arrivée"
+                    placeholder="Tapez la ville d'arrivée"
+                    icon="location-outline"
                 />
 
                 <Text style={stylesGlobal.label}>Date</Text>
                 <TouchableOpacity
-                    style={[stylesGlobal.input, { justifyContent: 'center' }]}
-                    onPress={() => setDatePickerVisibility(true)}>
-                    <Text style={{ fontSize: 18 }}>{departureDate}</Text>
+                    style={sheetStyles.dateField}
+                    onPress={() => setDatePickerVisibility(true)}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Date de départ : ${formatDisplayDate(departureDate)}. Modifier`}>
+                    <Ionicons name="calendar-outline" size={20} color="#22812B" style={{ marginRight: 8 }} />
+                    <Text style={{ fontSize: 18, flex: 1 }}>{formatDisplayDate(departureDate)}</Text>
+                    <Ionicons name="chevron-down" size={20} color="#6B7280" />
                 </TouchableOpacity>
                 {isDatePickerVisible && (
                     <DateTimePickerModal
@@ -124,7 +154,8 @@ export default function SearchSheet({ ref, partner }: Props) {
                     />
                 )}
 
-                <TouchableOpacity onPress={searchPress} style={stylesGlobal.button}>
+                <TouchableOpacity onPress={searchPress} style={[stylesGlobal.button, { borderRadius: 10 }]}>
+                    <Ionicons name="search" size={20} color="#fff" style={{ marginRight: 8 }} />
                     <Text style={stylesGlobal.button_text}>Recherche</Text>
                 </TouchableOpacity>
             </BottomSheetView>

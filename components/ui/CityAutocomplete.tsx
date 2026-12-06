@@ -10,6 +10,8 @@ type Props = {
   value: string | null
   onChange: (cityName: string | null) => void
   placeholder?: string
+  /** Icône à gauche du champ */
+  icon?: keyof typeof Ionicons.glyphMap
 }
 
 const MAX_SUGGESTIONS = 6
@@ -27,7 +29,7 @@ const normalize = (text: string) =>
  * La valeur n'est une ville que si le texte correspond exactement à l'une
  * d'elles (accents et majuscules ignorés) ; sinon elle vaut null.
  */
-export default function CityAutocomplete({ cities, value, onChange, placeholder }: Props) {
+export default function CityAutocomplete({ cities, value, onChange, placeholder, icon = 'location-outline' }: Props) {
   const [text, setText] = useState(value ?? '')
   const [focused, setFocused] = useState(false)
 
@@ -68,7 +70,8 @@ export default function CityAutocomplete({ cities, value, onChange, placeholder 
 
   return (
     <View style={styles.wrapper}>
-      <View style={styles.inputRow}>
+      <View style={[styles.inputRow, focused && styles.inputRowFocused]}>
+        <Ionicons name={icon} size={20} color="#22812B" style={{ marginRight: 8 }} />
         <BottomSheetTextInput
           style={styles.input}
           value={text}
@@ -76,7 +79,7 @@ export default function CityAutocomplete({ cities, value, onChange, placeholder 
           onFocus={() => setFocused(true)}
           onBlur={() => setFocused(false)}
           placeholder={placeholder}
-          placeholderTextColor="#A3A3A3"
+          placeholderTextColor="#6B7280"
           autoCorrect={false}
           autoCapitalize="words"
           returnKeyType="done"
@@ -116,11 +119,16 @@ const styles = StyleSheet.create({
   inputRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    height: 48,
-    paddingHorizontal: 10,
-    borderWidth: 1,
-    borderColor: '#D9D9D9',
-    borderRadius: 5,
+    height: 50,
+    paddingHorizontal: 12,
+    borderWidth: 1.5,
+    borderColor: '#9CA3AF',
+    borderRadius: 10,
+    backgroundColor: '#F7FAF7',
+  },
+  inputRowFocused: {
+    borderColor: '#22812B',
+    backgroundColor: '#fff',
   },
   input: {
     flex: 1,
