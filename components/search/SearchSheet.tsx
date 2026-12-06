@@ -105,9 +105,11 @@ export default function SearchSheet({ ref, partner }: Props) {
             index={-1}
             enableDynamicSizing={true}
             enablePanDownToClose={true}
+            // Remonte la feuille au-dessus du clavier. Pas d'android_keyboardInputMode
+            // « adjustResize » : avec l'edge-to-edge de RN 0.88, Android ne redimensionne
+            // plus la fenêtre et la feuille resterait sous le clavier.
             keyboardBehavior="interactive"
             keyboardBlurBehavior="restore"
-            android_keyboardInputMode="adjustResize"
             onClose={Keyboard.dismiss}
         >
             <BottomSheetView style={styles.book_container}>
