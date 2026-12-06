@@ -1,12 +1,23 @@
 import { formatDistance, formatDuration, priceFormat, toFirstUpperCase } from '@/helpers'
-import { Ticket } from '@/types/ticket'
 import { Ionicons } from '@expo/vector-icons'
 import { StyleSheet, Text, View } from 'react-native'
 
+/** Ce dont la carte a besoin : un billet à réserver comme une réservation. */
+export type TripInfo = {
+    partner: { companyName: string }
+    startCity: { cityName: string }
+    endPoint: {
+        price: number
+        distance: number
+        duration: number
+        city: { cityName: string }
+    }
+}
+
 type Props = {
-    ticket: Ticket
+    ticket: TripInfo
     /** Date et heure de départ (ISO) */
-    departureDate: string
+    departureDate: string | Date
 }
 
 const formatTime = (date: Date) =>

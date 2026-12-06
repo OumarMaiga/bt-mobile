@@ -1,24 +1,36 @@
 import { useAuthStore } from '@/store/auth.store'
 import { queryClient } from '@/utils/queryClient'
 import { QueryClientProvider } from '@tanstack/react-query'
-import { DefaultTheme, router, Stack, ThemeProvider, useSegments } from 'expo-router'
+import { DefaultTheme, router, SplashScreen, Stack, ThemeProvider, useSegments } from 'expo-router'
 import { useEffect } from 'react'
-import { ActivityIndicator, StatusBar, View } from 'react-native'
+import { StatusBar } from 'react-native'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
 import Toast from 'react-native-toast-message'
 
 const publicRoutes = ['login','verify']
 
+// Garde l'écran de démarrage (logo) affiché jusqu'à ce que la session soit
+// restaurée et la redirection faite : aucun écran intermédiaire n'apparaît.
+SplashScreen.preventAutoHideAsync().catch(() => {})
+
 export default function RootLayout() {
 
   const { token, isLoading, hasRestored, restoreSession } = useAuthStore()
-  
+
   const segments = useSegments()
 
   useEffect(() => {
     restoreSession()
   }, [restoreSession])
+
+  const isReady = hasRestored && !isLoading
+
+  // Les effets des écrans enfants (la redirection de l'index) passent avant
+  // celui-ci : la page d'accueil ou de connexion est déjà en place.
+  useEffect(() => {
+    if (isReady) SplashScreen.hideAsync().catch(() => {})
+  }, [isReady])
 
   useEffect(() => {
     if (!hasRestored) return
@@ -31,13 +43,8 @@ export default function RootLayout() {
     
   }, [token, hasRestored, segments])
 
-  if (!hasRestored || isLoading) {
-    return (
-      <View style={{ flex: 1, justifyContent: 'center' }}>
-        <ActivityIndicator size="large" />
-      </View>
-    )
-  }
+  // L'écran de démarrage reste visible pendant ce temps
+  if (!isReady) return null
 
   return (
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: '#fff' }}>
@@ -55,6 +62,12 @@ export default function RootLayout() {
               headerTintColor: '#000',
               contentStyle: { backgroundColor: '#fff' },
             }}>
+            {/* Redirection de démarrage, sans en-tête */}
+            <Stack.Screen
+              name="index"
+              options={{ headerShown: false, animation: 'none' }}
+            />
+
             {/* Bottom tabs */}
             <Stack.Screen
               name="(tabs)"
