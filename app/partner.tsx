@@ -1,15 +1,18 @@
+import SearchBar from '@/components/search/SearchBar'
+import SearchSheet from '@/components/search/SearchSheet'
 import TicketCard from '@/components/ticket/TicketCard'
 import InlineError from '@/components/ui/InlineError'
 import Loading from '@/components/ui/Loading'
 import { usePartner, usePartnerJourneys } from '@/hook/usePartners'
 import { Ticket } from '@/types/ticket'
+import BottomSheet from '@gorhom/bottom-sheet'
 import { router, useLocalSearchParams, useNavigation } from 'expo-router'
-import { useCallback, useLayoutEffect, useState } from 'react'
+import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 import {
     FlatList,
-    RefreshControl
+    RefreshControl,
+    View
 } from 'react-native'
-import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
 
@@ -18,6 +21,7 @@ export default function PartnerScreen() {
     const [refreshing, setRefreshing] = useState<boolean>(false)
     const {shareableId} = useLocalSearchParams<{shareableId: string}>()
     const navigation = useNavigation()
+    const bottomSheetRef = useRef<BottomSheet | null>(null)
 
     const {
         data: partnerData
@@ -57,10 +61,17 @@ export default function PartnerScreen() {
     }
 
     return (
-        <GestureHandlerRootView>
-            <SafeAreaView style={{ flex: 1 }} edges={["bottom"]}>
+        <SafeAreaView style={{ flex: 1 }} edges={["bottom"]}>
+            <View style={{ flex: 1 }}>
                 <FlatList
                     showsVerticalScrollIndicator={false}
+                    ListHeaderComponent={
+                        <SearchBar
+                            onPress={() => bottomSheetRef.current?.snapToIndex(0)}
+                            label={partnerData?.companyName ? `Où allez-vous avec ${partnerData.companyName} ?` : 'Où allez-vous ?'}
+                            style={{ marginTop: 15 }}
+                        />
+                    }
                     data={ticketsData}
                     renderItem={({ item }) => (
                         <TicketCard ticket={item} handelItemPress={ticketPress} />
@@ -74,9 +85,13 @@ export default function PartnerScreen() {
                 <Loading visible={ticketsIsLoading} />
                 
                 {isTicketsError && <InlineError message={ticketsError?.message || "Impossible de charger les tickets"} />}
-            
-            </SafeAreaView>
-        </GestureHandlerRootView>
+
+                <SearchSheet
+                    ref={bottomSheetRef}
+                    partner={partnerData ? { shareableId, companyName: partnerData.companyName } : undefined}
+                />
+            </View>
+        </SafeAreaView>
     )
 
 }

@@ -9,6 +9,7 @@ import { useAuthStore } from '@/store/auth.store'
 import { User } from '@/types/user'
 import { Ionicons } from '@expo/vector-icons'
 import { useMutation } from '@tanstack/react-query'
+import { router, useLocalSearchParams } from 'expo-router'
 import { jwtDecode } from 'jwt-decode'
 import { useState } from 'react'
 import {
@@ -21,11 +22,15 @@ import {
     View,
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
+import Toast from 'react-native-toast-message'
 
 export default function EditProfileScreen() {
 
   const { user, setUser, token } = useAuthStore()
-  
+  // welcome=1 : ouvert automatiquement après la connexion (profil incomplet)
+  const { welcome } = useLocalSearchParams<{ welcome?: string }>()
+  const isWelcome = welcome === '1'
+
   const [firstname, setFirstname] = useState(user?.firstname ?? '')
   const [lastname, setLastname] = useState(user?.lastname ?? '')
 
@@ -37,9 +42,12 @@ export default function EditProfileScreen() {
 
   const { mutate, isPending, isError, error, isSuccess } = useMutation({
     mutationFn: async () => {
+        if (!firstname.trim() || !lastname.trim()) {
+            throw new Error("Veuillez renseigner votre prénom et votre nom")
+        }
         const formData = new FormData()
-        formData.append("firstname", firstname)
-        formData.append("lastname", lastname)
+        formData.append("firstname", firstname.trim())
+        formData.append("lastname", lastname.trim())
         
         const response = await updateUser(formData, token!)
         
@@ -53,6 +61,11 @@ export default function EditProfileScreen() {
     onSuccess: ({newAuthToken}) => {
         const decoded = jwtDecode<User>(newAuthToken)
         setUser(decoded)
+        // Invitation après connexion : retour à l'accueil une fois le profil rempli
+        if (isWelcome) {
+            Toast.show({ type: 'success', text1: 'Profil enregistré', text2: 'Bienvenue sur Billet Teliman !' })
+            router.back()
+        }
     },
   })
 
@@ -72,10 +85,12 @@ export default function EditProfileScreen() {
             <View style={profileStyle.profile_header_container}>
             <Ionicons name="create-outline" size={60} color="#fff" />
             <Text style={profileStyle.profile_header_title}>
-                Mise à jour du profil
+                {isWelcome ? 'Complétez votre profil' : 'Mise à jour du profil'}
             </Text>
             <Text style={profileStyle.profile_header_subtitle}>
-                Modifiez vos informations personnelles
+                {isWelcome
+                    ? 'Ajoutez votre prénom et votre nom : ils seront préremplis à chaque réservation.'
+                    : 'Modifiez vos informations personnelles'}
             </Text>
             </View>
 
@@ -132,6 +147,16 @@ export default function EditProfileScreen() {
                 {isPending ? 'Mise à jour...' : 'Enregistrer'}
                 </Text>
             </TouchableOpacity>
+
+            {isWelcome && (
+                <TouchableOpacity
+                    style={{ alignItems: 'center', marginTop: 16, paddingVertical: 8 }}
+                    onPress={() => router.back()}
+                    disabled={isPending}
+                >
+                    <Text style={{ color: '#64748B', fontSize: 15 }}>Plus tard</Text>
+                </TouchableOpacity>
+            )}
             </View>
 
             {isCountriesError && (
